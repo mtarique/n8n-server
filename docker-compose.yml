@@ -1,0 +1,34 @@
+version: "3.8"
+
+services:
+  postgres:
+    image: postgres:15
+    container_name: n8n_postgres
+    restart: unless-stopped
+    env_file:
+      - .env.postgres
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+  n8n:
+    image: docker.n8n.io/n8nio/n8n:latest
+    container_name: n8n
+    restart: unless-stopped
+    ports:
+      - "5678:5678"
+    env_file:
+      - .env.n8n
+    volumes:
+      - n8n_data:/home/node/.n8n
+    depends_on:
+      - postgres
+    # command: >
+    #   sh -c "if [ -n \"$N8N_TUNNEL_SUBDOMAIN\" ]; then
+    #            n8n start --tunnel;
+    #          else
+    #            n8n start;
+    #          fi"
+
+volumes:
+  postgres_data:
+  n8n_data:
